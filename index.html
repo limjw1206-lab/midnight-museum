@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Musée de Minuit | 한밤의 미술관</title>
+  <meta name="description" content="세계적인 미술관의 명화를 한밤중에 감상하는 온라인 갤러리 - 클리블랜드·메트로폴리탄 미술관 공개 API 활용">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- L6: CSS / JS 외부 파일 분리 -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- JS가 동작할 때만 인트로·등장 애니메이션을 켭니다 (JS 오류 시에도 내용은 보이도록) -->
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="page">
+
+  <!-- ================= 입장 인트로 (U4 setTimeout) ================= -->
+  <div class="intro" id="intro">
+    <div class="intro__curtain intro__curtain--left"></div>
+    <div class="intro__curtain intro__curtain--right"></div>
+    <div class="intro__content">
+      <p class="intro__eyebrow">Cleveland · New York — Seoul</p>
+      <p class="intro__logo">Musée de Minuit</p>
+      <p class="intro__sub">한밤의 미술관이 곧 문을 엽니다</p>
+      <div class="intro__loader" aria-hidden="true"><span class="intro__loader-bar"></span></div>
+      <button class="intro__skip" id="introSkip" type="button">바로 입장하기 →</button>
+    </div>
+  </div>
+
+  <!-- ================= 헤더 (A1, L1 Flex, L4 Sticky) ================= -->
+  <header class="header" id="header">
+    <div class="header__inner">
+      <a class="logo" href="#hall" aria-label="한밤의 미술관 홈">
+        <span class="logo__mark" aria-hidden="true">M</span>
+        <span class="logo__text">
+          <span class="logo__name">Musée de Minuit</span>
+          <span class="logo__kr">한밤의 미술관</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="주요 메뉴">
+        <ul class="nav__list" id="navList">
+          <li class="nav__item"><a class="nav__link" href="#hall">그랜드 홀</a></li>
+          <li class="nav__item"><a class="nav__link" href="#collection">소장품 전시실</a></li>
+          <li class="nav__item"><a class="nav__link" href="#mycollection">나의 컬렉션 <span class="nav__badge" id="favBadge">0</span></a></li>
+          <li class="nav__item"><a class="nav__link" href="#atelier">아틀리에</a></li>
+          <li class="nav__item"><a class="nav__link" href="#tickets">관람 예약</a></li>
+        </ul>
+      </nav>
+
+      <div class="header__actions">
+        <p class="clock" aria-live="off"><span class="clock__dot" aria-hidden="true"></span><span class="clock__label">OPEN</span> <time class="clock__time" id="clock">00:00:00</time></p>
+        <button class="btn btn--outline header__light" id="themeBtn" type="button" aria-pressed="false">
+          <span class="header__light-icon" aria-hidden="true">☀</span> <span class="header__light-text" id="themeLabel">조명 켜기</span>
+        </button>
+        <button class="burger" id="menuBtn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navList">
+          <span class="burger__line"></span><span class="burger__line"></span><span class="burger__line"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= 그랜드 홀: 히어로 + 슬라이드쇼 (U5, U6) ================= -->
+    <section class="hall" id="hall" aria-labelledby="hallTitle">
+      <!-- 양쪽 상단 조명 -->
+      <div class="spotlight spotlight--left" aria-hidden="true"><span class="spotlight__lamp"></span><span class="spotlight__beam"></span></div>
+      <div class="spotlight spotlight--right" aria-hidden="true"><span class="spotlight__lamp"></span><span class="spotlight__beam"></span></div>
+      <div class="hall__torch" aria-hidden="true"></div>
+
+      <div class="hall__inner">
+        <div class="hall__intro reveal">
+          <p class="eyebrow">Now on View · Gallery 240</p>
+          <h1 class="hall__title" id="hallTitle">한밤의<br>미술관</h1>
+          <p class="hall__en">Masterpieces <em>After Dark</em></p>
+          <p class="hall__desc">모두가 잠든 시간, 클리블랜드 미술관이 아끼는 걸작들이 오직 당신만을 위해 조명 아래 걸립니다. 모네의 수련부터 고흐의 붓질까지, 세기를 건너온 명화 속을 거닐어 보세요. 입장할 때마다 다른 작품이 걸립니다.</p>
+          <div class="hall__cta">
+            <a class="btn btn--gold" href="#collection">전시실 입장하기</a>
+            <a class="btn btn--outline" href="#tickets">관람 티켓 예매</a>
+          </div>
+          <dl class="stats">
+            <div class="stats__item"><dt class="stats__label">협력 미술관</dt><dd class="stats__num">2곳</dd></div>
+            <div class="stats__item"><dt class="stats__label">퍼블릭 도메인</dt><dd class="stats__num">CC0</dd></div>
+            <div class="stats__item"><dt class="stats__label">오늘의 걸작</dt><dd class="stats__num" id="statCount">—</dd></div>
+          </dl>
+        </div>
+
+        <figure class="showcase reveal" aria-roledescription="슬라이드쇼" aria-label="오늘의 걸작">
+          <div class="frame frame--hero">
+            <span class="frame__light" aria-hidden="true"></span>
+            <div class="frame__mat">
+              <div class="frame__canvas">
+                <img class="frame__img frame__img--active" id="slideA" src="data:," alt="">
+                <img class="frame__img" id="slideB" src="data:," alt="">
+                <p class="frame__loading" id="slideLoading">걸작을 거는 중…</p>
+              </div>
+            </div>
+          </div>
+
+          <figcaption class="plaque plaque--hero">
+            <p class="plaque__index"><span id="slideIndex">01</span> / <span id="slideTotal">00</span></p>
+            <h2 class="plaque__title" id="slideTitle">작품을 불러오는 중입니다</h2>
+            <p class="plaque__artist" id="slideArtist">&nbsp;</p>
+            <p class="plaque__meta" id="slideMeta">&nbsp;</p>
+          </figcaption>
+
+          <div class="showcase__controls">
+            <button class="icon-btn" id="prevBtn" type="button" aria-label="이전 작품">←</button>
+            <button class="btn btn--gold btn--sm" id="playBtn" type="button" aria-pressed="true">❚❚ 자동 감상 멈춤</button>
+            <button class="icon-btn" id="nextBtn" type="button" aria-label="다음 작품">→</button>
+          </div>
+          <div class="progress" aria-hidden="true"><span class="progress__bar" id="progressBar"></span></div>
+          <ul class="thumbs" id="thumbs" aria-label="작품 바로가기"></ul>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 흐르는 띠 배너 -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>Impressionism</span><span>✦</span><span>Post-Impressionism</span><span>✦</span><span>Ukiyo-e</span><span>✦</span><span>Pointillism</span><span>✦</span><span>American Modernism</span><span>✦</span>
+        <span>Impressionism</span><span>✦</span><span>Post-Impressionism</span><span>✦</span><span>Ukiyo-e</span><span>✦</span><span>Pointillism</span><span>✦</span><span>American Modernism</span><span>✦</span>
+      </div>
+    </div>
+
+    <!-- ================= 소장품 전시실: fetch + Grid (D1~D5, L2, L3) ================= -->
+    <section class="collection" id="collection" aria-labelledby="collectionTitle">
+      <div class="section-head reveal">
+        <p class="eyebrow">The Collection</p>
+        <h2 class="section-head__title" id="collectionTitle">소장품 전시실</h2>
+        <p class="section-head__desc">관을 선택하거나 작가·작품을 검색하면, 미술관 서버에서 작품을 실시간으로 가져와 벽에 겁니다.</p>
+      </div>
+
+      <div class="toolbar reveal">
+        <div class="rooms" role="group" aria-label="전시관 선택">
+          <button class="rooms__btn rooms__btn--active" type="button" data-query="Claude Monet">인상주의 홀 <small>Monet</small></button>
+          <button class="rooms__btn" type="button" data-query="Vincent van Gogh">반 고흐 룸 <small>Van Gogh</small></button>
+          <button class="rooms__btn" type="button" data-query="Pierre-Auguste Renoir">르누아르 살롱 <small>Renoir</small></button>
+          <button class="rooms__btn" type="button" data-query="Edgar Degas">발레의 방 <small>Degas</small></button>
+          <button class="rooms__btn" type="button" data-query="Katsushika Hokusai">우키요에 갤러리 <small>Hokusai</small></button>
+          <button class="rooms__btn" type="button" data-query="Paul Cézanne">세잔의 정원 <small>Cézanne</small></button>
+        </div>
+
+        <form class="search" id="searchForm" novalidate>
+          <label class="search__label" for="searchInput">작품 검색</label>
+          <input class="search__input" id="searchInput" type="search" required minlength="2" placeholder="영문으로 검색 · 예) sunflower, Cassatt, ocean">
+          <button class="btn btn--gold btn--sm" type="submit">검색</button>
+          <p class="search__error" id="searchError" role="alert"></p>
+        </form>
+      </div>
+
+      <p class="collection__status" id="galleryStatus" role="status" aria-live="polite"></p>
+      <ul class="wall" id="galleryGrid"></ul>
+    </section>
+
+    <!-- ================= 나의 컬렉션 (U3 toggle) ================= -->
+    <section class="mine" id="mycollection" aria-labelledby="mineTitle">
+      <div class="section-head reveal">
+        <p class="eyebrow">My Private Collection</p>
+        <h2 class="section-head__title" id="mineTitle">나의 컬렉션</h2>
+        <p class="section-head__desc">작품의 ♡ 버튼을 눌러 마음에 드는 걸작을 나만의 전시실에 모아 보세요.</p>
+      </div>
+      <p class="mine__empty" id="mineEmpty">아직 담은 작품이 없어요. 전시실에서 마음에 드는 그림을 찾아보세요.</p>
+      <ul class="mine__list" id="mineList"></ul>
+    </section>
+
+    <!-- ================= 아틀리에: 나만의 명화 그리기 (체험) ================= -->
+    <section class="atelier" id="atelier" aria-labelledby="atelierTitle">
+      <div class="section-head reveal">
+        <p class="eyebrow">The Atelier</p>
+        <h2 class="section-head__title" id="atelierTitle">한밤의 아틀리에</h2>
+        <p class="section-head__desc">마음에 든 명화를 골라 화가의 팔레트로 나만의 그림을 그려 보세요.<br>완성하면 금빛 리본으로 포장된 <b>선물 상자</b>와 <b>작품 소장 증명서</b>가 도착하고, ‘관람객 특별전’에도 걸립니다.</p>
+      </div>
+
+      <div class="atelier__layout">
+        <!-- 1단계: 모작할 작품 고르기 -->
+        <aside class="muse reveal" aria-labelledby="museTitle">
+          <p class="muse__step">STEP 1</p>
+          <h3 class="muse__title" id="museTitle">영감을 줄 명화 고르기</h3>
+          <p class="muse__hint" id="museHint">나의 컬렉션에 담은 작품이 여기에 나타나요. 아직 없다면 오늘의 걸작 중에서 골라 보세요.</p>
+          <ul class="muse__picks" id="musePicks" aria-label="모작할 작품 목록"></ul>
+          <figure class="muse__figure">
+            <div class="muse__frame"><img class="muse__img" id="museImg" src="data:," alt="선택한 명화가 여기에 표시됩니다"></div>
+            <figcaption class="muse__caption" id="museCaption">작품을 선택해 주세요</figcaption>
+          </figure>
+        </aside>
+
+        <!-- 2단계: 그리기 -->
+        <div class="studio reveal">
+          <p class="muse__step">STEP 2</p>
+          <p class="studio__tip">💡 <b>쉽게 그리는 법</b> — ① 배경을 한 번에 칠하고 ② 스탬프로 콕콕 찍고 ③ 만화경을 켜고 아무렇게나 그어 보세요!</p>
+          <div class="tools" role="toolbar" aria-label="그리기 도구">
+            <div class="tools__row">
+              <span class="tools__label">배경</span>
+              <ul class="bgs" id="bgList" aria-label="배경 한 번에 칠하기"></ul>
+            </div>
+            <div class="tools__row">
+              <span class="tools__label">붓</span>
+              <div class="tools__group" role="group" aria-label="붓 종류">
+                <button class="tools__brush" type="button" data-tool="stamp" aria-pressed="false">★ 스탬프</button>
+                <button class="tools__brush" type="button" data-tool="glitter" aria-pressed="false">✨ 반짝이</button>
+                <button class="tools__brush tools__brush--active" type="button" data-tool="water" aria-pressed="true">💧 수채 붓</button>
+                <button class="tools__brush" type="button" data-tool="dots" aria-pressed="false">⁘ 점묘 붓</button>
+                <button class="tools__brush" type="button" data-tool="pencil" aria-pressed="false">✎ 연필</button>
+                <button class="tools__brush" type="button" data-tool="eraser" aria-pressed="false">⌫ 지우개</button>
+              </div>
+            </div>
+            <div class="tools__row tools__row--stamps" id="stampRow" hidden>
+              <span class="tools__label">스탬프</span>
+              <div class="tools__group" role="group" aria-label="스탬프 모양" id="stampList"></div>
+            </div>
+            <div class="tools__row">
+              <span class="tools__label" id="paletteName">화가의 팔레트</span>
+              <ul class="palette" id="palette"></ul>
+              <label class="tools__color" title="직접 색 고르기"><span class="sr-only">직접 색 고르기</span><input type="color" id="colorPicker" value="#2b4c7e"></label>
+              <label class="tools__label tools__size" for="sizeRange">크기 <output id="sizeOut">18</output></label>
+              <input class="tools__range" id="sizeRange" type="range" min="4" max="60" value="18">
+            </div>
+            <div class="tools__row">
+              <span class="tools__label">마법</span>
+              <div class="tools__group" role="group" aria-label="대칭 그리기">
+                <button class="tools__sym tools__sym--active" type="button" data-sym="none" aria-pressed="true">대칭 없음</button>
+                <button class="tools__sym" type="button" data-sym="mirror" aria-pressed="false">🦋 좌우 거울</button>
+                <button class="tools__sym" type="button" data-sym="kaleido" aria-pressed="false">❋ 만화경</button>
+              </div>
+              <label class="tools__switch"><input type="checkbox" id="traceToggle"> 명화 밑그림</label>
+              <input class="tools__range tools__range--sm" id="traceRange" type="range" min="10" max="80" value="35" disabled aria-label="밑그림 진하기">
+              <div class="tools__group tools__group--end">
+                <button class="icon-btn" id="undoBtn" type="button" aria-label="되돌리기 (Ctrl+Z)" title="되돌리기">↶</button>
+                <button class="icon-btn" id="clearBtn" type="button" aria-label="캔버스 전체 지우기" title="전체 지우기">✕</button>
+                <button class="icon-btn" id="saveBtn" type="button" aria-label="그림을 PNG로 저장" title="PNG 저장">⤓</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="easel">
+            <div class="easel__board" id="board">
+              <canvas class="easel__canvas easel__canvas--bg" id="paintBg" width="1200" height="900" aria-hidden="true"></canvas>
+              <img class="easel__under" id="underImg" src="data:," alt="" aria-hidden="true">
+              <canvas class="easel__canvas" id="paint" width="1200" height="900" aria-label="그림을 그리는 캔버스. 마우스나 손가락으로 그릴 수 있습니다." role="img"></canvas>
+              <p class="easel__empty" id="easelEmpty">배경을 고르고, 여기를 콕콕 눌러 보세요 ✦</p>
+            </div>
+          </div>
+
+          <!-- 3단계: 전시하기 -->
+          <form class="exhibit" id="exhibitForm" novalidate>
+            <p class="muse__step">STEP 3</p>
+            <h3 class="exhibit__title">작품에 이름을 붙이고 선물로 포장해요</h3>
+            <div class="exhibit__fields">
+              <div class="form__field">
+                <label class="form__label" for="workTitle">작품 제목 <span class="form__req">*</span></label>
+                <input class="form__input" id="workTitle" type="text" required maxlength="30" placeholder="예) 한밤의 수련">
+                <p class="form__error" id="workTitleError"></p>
+              </div>
+              <div class="form__field">
+                <label class="form__label" for="workArtist">작가 이름 <span class="form__req">*</span></label>
+                <input class="form__input" id="workArtist" type="text" required maxlength="15" placeholder="예) 김화가">
+                <p class="form__error" id="workArtistError"></p>
+              </div>
+              <div class="form__field">
+                <label class="form__label" for="giftTo">받는 사람</label>
+                <input class="form__input" id="giftTo" type="text" maxlength="15" placeholder="비워 두면 ‘나에게’">
+                <p class="form__error" id="giftToError"></p>
+              </div>
+              <div class="form__field">
+                <label class="form__label" for="giftMsg">선물 메시지</label>
+                <input class="form__input" id="giftMsg" type="text" maxlength="40" placeholder="예) 오늘 밤도 수고했어">
+                <p class="form__error" id="giftMsgError"></p>
+              </div>
+            </div>
+            <button class="btn btn--gold exhibit__submit" type="submit">🎁 완성! 선물로 포장하기</button>
+            <p class="form__error exhibit__canvas-error" id="canvasError" role="alert"></p>
+            <p class="exhibit__toast" id="exhibitToast" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+
+      <!-- 관람객 특별전 -->
+      <div class="visitors">
+        <h3 class="visitors__title">관람객 특별전 <small>Visitors' Salon</small></h3>
+        <p class="mine__empty" id="visitorEmpty">아직 전시된 작품이 없어요. 첫 번째 작가가 되어 보세요!</p>
+        <ul class="wall wall--visitors" id="visitorWall"></ul>
+      </div>
+    </section>
+
+    <!-- ================= 관람 예약: 폼 유효성 검사 (U7) ================= -->
+    <section class="tickets" id="tickets" aria-labelledby="ticketTitle">
+      <div class="section-head reveal">
+        <p class="eyebrow">Admission</p>
+        <h2 class="section-head__title" id="ticketTitle">야간 관람 예약</h2>
+        <p class="section-head__desc">정보를 입력하면 입장권이 발권됩니다. 아틀리에에서 그린 내 작품이 있다면 티켓 표지가 돼요!</p>
+      </div>
+
+      <div class="tickets__layout">
+        <form class="form reveal" id="ticketForm" novalidate>
+          <div class="form__row">
+            <div class="form__field">
+              <label class="form__label" for="tName">관람객 이름 <span class="form__req">*</span></label>
+              <input class="form__input" id="tName" name="tName" type="text" required maxlength="20" autocomplete="name" placeholder="홍길동">
+              <p class="form__error" id="tNameError"></p>
+            </div>
+            <div class="form__field">
+              <label class="form__label" for="tEmail">이메일 <span class="form__req">*</span></label>
+              <input class="form__input" id="tEmail" name="tEmail" type="email" required autocomplete="email" placeholder="museum@example.com">
+              <p class="form__error" id="tEmailError"></p>
+            </div>
+          </div>
+          <div class="form__row">
+            <div class="form__field">
+              <label class="form__label" for="tDate">관람일 <span class="form__req">*</span></label>
+              <input class="form__input" id="tDate" name="tDate" type="date" required>
+              <p class="form__error" id="tDateError"></p>
+            </div>
+            <div class="form__field">
+              <label class="form__label" for="tTime">입장 시간 <span class="form__req">*</span></label>
+              <select class="form__input" id="tTime" name="tTime" required>
+                <option value="">시간 선택</option>
+                <option>21:00 — Twilight</option>
+                <option>22:30 — Moonlight</option>
+                <option>00:00 — Midnight</option>
+              </select>
+              <p class="form__error" id="tTimeError"></p>
+            </div>
+            <div class="form__field form__field--sm">
+              <label class="form__label" for="tCount">인원 <span class="form__req">*</span></label>
+              <input class="form__input" id="tCount" name="tCount" type="number" required min="1" max="6" value="1">
+              <p class="form__error" id="tCountError"></p>
+            </div>
+          </div>
+          <div class="form__field form__field--check">
+            <input class="form__check" id="tAgree" name="tAgree" type="checkbox" required>
+            <label class="form__check-label" for="tAgree">작품 보호를 위해 플래시 촬영을 하지 않겠습니다. <span class="form__req">*</span></label>
+            <p class="form__error" id="tAgreeError"></p>
+          </div>
+          <button class="btn btn--gold form__submit" id="ticketSubmit" type="submit">입장권 발권하기</button>
+        </form>
+
+        <div class="ticket-zone" id="ticketZone" aria-live="polite">
+          <div class="ticket-zone__empty" id="ticketEmpty">
+            <span class="ticket-zone__icon" aria-hidden="true">🎟</span>
+            <p>발권된 입장권이 이곳에 출력됩니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 작품 상세 라이트박스 ================= -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
+    <div class="lightbox__backdrop" data-close></div>
+    <article class="lightbox__panel">
+      <button class="icon-btn lightbox__close" type="button" aria-label="닫기" data-close>✕</button>
+      <div class="lightbox__stage">
+        <img class="lightbox__img" id="lbImg" src="data:," alt="">
+        <p class="lightbox__hint">그림을 클릭하면 확대됩니다</p>
+      </div>
+      <div class="lightbox__info">
+        <p class="eyebrow" id="lbSource">The Cleveland Museum of Art</p>
+        <h3 class="lightbox__title" id="lbTitle"></h3>
+        <p class="lightbox__artist" id="lbArtist"></p>
+        <p class="lightbox__note" id="lbNote"></p>
+        <dl class="lightbox__dl">
+          <div><dt>제작 연도</dt><dd id="lbDate"></dd></div>
+          <div><dt>재료 및 기법</dt><dd id="lbMedium"></dd></div>
+          <div><dt>크기</dt><dd id="lbDim"></dd></div>
+          <div><dt>제작지</dt><dd id="lbPlace"></dd></div>
+        </dl>
+        <div class="lightbox__actions">
+          <button class="btn btn--gold btn--sm" id="lbFav" type="button" aria-pressed="false">♡ 컬렉션에 담기</button>
+          <button class="btn btn--outline btn--sm lightbox__draw" id="lbDraw" type="button">✎ 따라 그리기</button>
+          <button class="icon-btn" id="lbPrev" type="button" aria-label="이전 작품">←</button>
+          <button class="icon-btn" id="lbNext" type="button" aria-label="다음 작품">→</button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ================= 선물 포장 (완성 연출) ================= -->
+  <div class="gift" id="gift" role="dialog" aria-modal="true" aria-labelledby="giftHeading" hidden>
+    <div class="gift__backdrop"></div>
+    <canvas class="gift__confetti" id="confetti" aria-hidden="true"></canvas>
+    <button class="icon-btn gift__close" id="giftX" type="button" aria-label="닫기">✕</button>
+    <div class="gift__stage">
+      <p class="gift__status" id="giftStatus" role="status" aria-live="polite">작품을 포장하고 있어요…</p>
+      <button class="giftbox" id="giftBox" type="button" aria-label="리본을 풀어 선물 열기" disabled>
+        <span class="giftbox__lid"><span class="giftbox__bow"></span></span>
+        <span class="giftbox__body"><span class="giftbox__peek" id="giftPeek"></span></span>
+        <span class="giftbox__tag" id="giftTag">To. 나에게</span>
+      </button>
+
+      <div class="present" id="present" hidden>
+        <div class="present__frame"><img class="present__img" id="presentImg" src="data:," alt=""></div>
+        <div class="present__card">
+          <p class="present__eyebrow">Musée de Minuit · Certificate of Acquisition</p>
+          <h2 class="present__title" id="giftHeading">작품 소장 증명서</h2>
+          <dl class="present__dl">
+            <div><dt>작품명</dt><dd id="certTitle"></dd></div>
+            <div><dt>작가</dt><dd id="certArtist"></dd></div>
+            <div><dt>받는 분</dt><dd id="certTo"></dd></div>
+            <div><dt>제작일</dt><dd id="certDate"></dd></div>
+            <div class="present__wide"><dt>영감</dt><dd id="certMuse"></dd></div>
+          </dl>
+          <p class="present__msg" id="certMsg"></p>
+          <p class="present__no" id="certNo"></p>
+          <span class="present__seal" aria-hidden="true">M</span>
+        </div>
+        <div class="present__actions">
+          <button class="btn btn--gold btn--sm" id="saveCert" type="button">⤓ 증명서 이미지 저장</button>
+          <button class="btn btn--outline btn--sm present__btn" id="savePic" type="button">그림만 저장</button>
+          <button class="btn btn--outline btn--sm present__btn" id="giftClose" type="button">특별전에서 보기 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 푸터 ================= -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__col footer__col--brand">
+        <p class="footer__logo">Musée de Minuit</p>
+        <p class="footer__text">한밤의 미술관은 세계 미술관의 공개 데이터로 운영되는 가상 야간 갤러리입니다.</p>
+      </div>
+      <div class="footer__col">
+        <h2 class="footer__title">관람 시간</h2>
+        <p class="footer__text">매일 21:00 — 03:00<br>보름달이 뜨는 날은 연장 개관</p>
+      </div>
+      <div class="footer__col">
+        <h2 class="footer__title">데이터 출처</h2>
+        <p class="footer__text"><a class="footer__link" href="https://openaccess-api.clevelandart.org/" target="_blank" rel="noopener">Cleveland Museum of Art Open Access API</a><br><a class="footer__link" href="https://metmuseum.github.io/" target="_blank" rel="noopener">The Met Collection API</a></p>
+      </div>
+      <div class="footer__col">
+        <h2 class="footer__title">Project</h2>
+        <p class="footer__text">2026-2 웹퍼블리싱 기말 프로젝트<br>HTML · CSS · JavaScript</p>
+      </div>
+    </div>
+    <p class="footer__copy">© 2026 Musée de Minuit. All artworks courtesy of their respective museums.</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
