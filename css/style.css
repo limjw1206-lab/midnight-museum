@@ -150,7 +150,7 @@ a { color: inherit; }
 }
 .intro__sub { font-family: var(--font-serif); font-weight: 700; font-size: clamp(1rem, 2vw, 1.3rem); letter-spacing: 0.12em; }
 .intro__loader { width: min(260px, 60vw); height: 2px; margin: 2rem auto 1.4rem; background: rgba(243, 220, 160, 0.2); overflow: hidden; }
-.intro__loader-bar { display: block; width: 0; height: 100%; background: #f3dca0; animation: load 2.2s ease forwards; }
+.intro__loader-bar { display: block; width: 0; height: 100%; background: #f3dca0; animation: load 1.5s ease forwards; }
 .intro__skip {
   font: inherit;
   font-size: 0.85rem;
@@ -1429,3 +1429,9 @@ a { color: inherit; }
 }
 .tools, .studio__tip { user-select: none; -webkit-user-select: none; }
 .page--light .nav__badge { color: #fff; }
+
+/* 성능 개선: 화면 밖 섹션은 보일 때가 되어서야 그리기 */
+.collection, .mine, .atelier, .tickets, .footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1200px;
+}

@@ -5,9 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Musée de Minuit | 한밤의 미술관</title>
   <meta name="description" content="세계적인 미술관의 명화를 한밤중에 감상하는 온라인 갤러리 - 클리블랜드·메트로폴리탄 미술관 공개 API 활용">
+  <!-- 아이콘: 파일 요청 없이 SVG로 바로 넣기 (favicon 404 오류 방지) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23c9a45c'/%3E%3Ctext x='32' y='44' font-size='34' font-family='serif' font-weight='900' text-anchor='middle' fill='%231d130b'%3EM%3C/text%3E%3C/svg%3E">
+  <!-- 성능 개선: 서버에 미리 연결해 두기 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://openaccess-api.clevelandart.org">
+  <link rel="preconnect" href="https://openaccess-cdn.clevelandart.org">
+  <!-- 성능 개선: 실제로 쓰는 굵기만 받고, 글꼴이 화면 표시를 막지 않도록 나중에 적용 -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,500;1,700&family=Noto+Serif+KR:wght@700;900&family=Noto+Sans+KR:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,500;1,700&family=Noto+Serif+KR:wght@700;900&family=Noto+Sans+KR:wght@500;700&display=swap"></noscript>
   <!-- L6: CSS / JS 외부 파일 분리 -->
   <link rel="stylesheet" href="css/style.css">
   <!-- JS가 동작할 때만 인트로·등장 애니메이션을 켭니다 (JS 오류 시에도 내용은 보이도록) -->
@@ -437,6 +444,6 @@
     <p class="footer__copy">© 2026 Musée de Minuit. All artworks courtesy of their respective museums.</p>
   </footer>
 
-  <script src="js/main.js"></script>
+  <script src="js/main.js" defer></script>
 </body>
 </html>

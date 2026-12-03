@@ -20,7 +20,7 @@ const CMA_API = 'https://openaccess-api.clevelandart.org/api/artworks/';
 const CMA_FIELDS = 'id,title,creation_date,technique,measurements,culture,creators,images,wall_description';
 const MET_API = 'https://collectionapi.metmuseum.org/public/collection/v1';
 const SLIDE_MS = 4000;      // 그랜드 홀 자동 전환 간격 (4초)
-const INTRO_MS = 2400;      // 인트로 커튼이 열리기까지 걸리는 시간
+const INTRO_MS = 1600;      // 인트로 커튼이 열리기까지 걸리는 시간
 const HALL_COUNT = 12;      // 그랜드 홀에 걸 걸작 수
 
 const $ = (selector) => document.querySelector(selector);
@@ -161,7 +161,7 @@ function shuffle(list) {
 // [클리블랜드] 미술관이 직접 고른 하이라이트 명화 가져오기
 async function cmaHighlights() {
   const params = new URLSearchParams({
-    highlight: '1', type: 'Painting', has_image: '1', cc0: '1', limit: '60', fields: CMA_FIELDS,
+    highlight: '1', type: 'Painting', has_image: '1', cc0: '1', limit: '30', fields: CMA_FIELDS,
   });
   const json = await getJSON(`${CMA_API}?${params}`);
   const list = json.data.filter((item) => item.images?.web?.url).map(fromCMA);
@@ -170,7 +170,7 @@ async function cmaHighlights() {
 
 // [클리블랜드] 검색어로 가져오기
 async function cmaSearch(query) {
-  const params = new URLSearchParams({ q: query, has_image: '1', cc0: '1', limit: '40', fields: CMA_FIELDS });
+  const params = new URLSearchParams({ q: query, has_image: '1', cc0: '1', limit: '24', fields: CMA_FIELDS });
   const json = await getJSON(`${CMA_API}?${params}`);
   const withImage = json.data.filter((item) => item.images?.web?.url).map(fromCMA);
 
@@ -270,7 +270,7 @@ function showSlide(i) {
     hero.front = 1 - hero.front;
   };
   back.onerror = () => { back.src = BROKEN_IMG; };
-  back.src = art.large;
+  back.src = art.image;   // 성능 개선: 슬라이드쇼는 웹용 크기, 큰 원본은 라이트박스에서만
   back.alt = altText(art);
 
   $('#slideIndex').textContent = String(hero.index + 1).padStart(2, '0');
@@ -1137,6 +1137,7 @@ function renderMusePicks() {
     const img = el('img');
     img.src = art.thumb;
     img.alt = '';
+    img.loading = 'lazy';
     btn.append(img);
     btn.addEventListener('click', () => selectMuse(art));
     li.append(btn);
